@@ -1,0 +1,377 @@
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { ShoppingCartIcon, MagnifyingGlassIcon } from '@heroicons/react/24/outline';
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { useForm } from '@inertiajs/react';
+import useProducts from '@/Hooks/useProducts';
+
+export default function Shop({ auth }) {
+    const [search, setSearch] = useState('');
+    const { post, processing } = useForm({});
+    const { products = [], loading } = useProducts(true);
+
+    const filteredProducts = products.filter((product) =>
+        product.name.toLowerCase().includes(search.toLowerCase()) ||
+        product.description.toLowerCase().includes(search.toLowerCase())
+    );
+
+    const handleAddToCart = (productId) => {
+        post(route('client.cart.add', productId), {
+            preserveScroll: true,
+        });
+    };
+
+    return (
+        <AuthenticatedLayout user={auth.user}>
+            <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-8">
+                <motion.div
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="mb-8"
+                >
+                    <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                        Catálogo de Productos
+                    </h1>
+                    <p className="text-gray-600 dark:text-gray-400">
+                        Explora nuestros productos y compra los que te interesen
+                    </p>
+                </motion.div>
+
+                {/* Search Bar */}
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: 0.1 }}
+                    className="mb-8"
+                >
+                    <div className="relative max-w-2xl mx-auto">
+                        <MagnifyingGlassIcon className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+                        <input
+                            type="text"
+                            placeholder="Buscar productos..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        />
+                    </div>
+                </motion.div>
+
+                {loading && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="text-center py-12"
+                    >
+                        <p className="text-gray-500 dark:text-gray-400 text-lg">
+                            Cargando productos...
+                        </p>
+                    </motion.div>
+                )}
+
+                {/* Products Grid */}
+                {!loading && (
+                    <>
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: 0.2 }}
+                            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                        >
+                            {filteredProducts.map((product, index) => (
+                                <motion.div
+                                    key={product.id}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ delay: index * 0.05 }}
+                                    whileHover={{ scale: 1.05 }}
+                                    className="bg-white dark:bg-gray-700 rounded-lg shadow-lg overflow-hidden border border-gray-200 dark:border-gray-600 flex flex-col h-full"
+                                >
+                                    {/* Image Container - Fixed Size */}
+                                    <div className="h-56 bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center overflow-hidden flex-shrink-0">
+                                        {product.image ? (
+                                            <img
+                                                src={`/storage/${product.image}`}
+                                                alt={product.name}
+                                                className="w-full h-full object-cover"
+                                            />
+                                        ) : (
+                                            <div className="text-white text-6xl font-bold">
+                                                {product.name.charAt(0)}
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Content Container */}
+                                    <div className="p-6 flex flex-col flex-1">
+                                        <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 line-clamp-2">
+                                            {product.name}
+                                        </h3>
+                                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                                            {product.category}
+                                        </p>
+                                        <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-2 flex-1">
+                                            {product.description}
+                                        </p>
+                                        <div className="flex justify-between items-center mb-4">
+                                            <span className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+                                                ${Number(product.price).toFixed(2)}
+                                            </span>
+                                            <span className={`text-sm font-semibold ${
+                                                product.stock > 0
+                                                    ? 'text-green-600 dark:text-green-400'
+                                                    : 'text-red-600 dark:text-red-400'
+                                            }`}>
+                                                {product.stock > 0 ? `${product.stock} en stock` : 'Agotado'}
+                                            </span>
+                                        </div>
+                                        <motion.button
+                                            whileHover={{ scale: 1.05 }}
+                                            whileTap={{ scale: 0.95 }}
+                                            onClick={() => handleAddToCart(product.id)}
+                                            disabled={product.stock === 0 || processing}
+                                            className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors ${
+                                                product.stock === 0 || processing
+                                                    ? 'bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-400 cursor-not-allowed'
+                                                    : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                            }`}
+                                        >
+                                            <ShoppingCartIcon className="w-4 h-4" />
+                                            {processing ? 'Agregando...' : 'Agregar al Carrito'}
+                                        </motion.button>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </motion.div>
+
+                        {filteredProducts.length === 0 && (
+                            <motion.div
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                className="text-center py-12"
+                            >
+                                <p className="text-gray-500 dark:text-gray-400 text-lg">
+                                    {search ? 'No hay productos que coincidan con tu búsqueda' : 'No hay productos disponibles'}
+                                </p>
+                            </motion.div>
+                        )}
+                    </>
+                )}
+            </div>
+        </AuthenticatedLayout>
+    );
+}
+    const filteredProducts = products.filter((product) =>
+        product.name.toLowerCase().includes(search.toLowerCase()) ||
+        product.description.toLowerCase().includes(search.toLowerCase())
+    );
+
+    const handleAddToCart = (productId) => {
+        post(route('client.cart.add', productId), {
+            preserveScroll: true,
+        });
+    };
+
+    return (
+        <AuthenticatedLayout user={auth.user}>
+            <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 p-8">
+                <motion.div
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="mb-8"
+                >
+                    <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
+                        Catálogo de Productos
+                    </h1>
+                    <p className="text-gray-600 dark:text-gray-400">
+                        Explora nuestros productos y compra los que te interesen
+                    </p>
+                </motion.div>
+
+                {/* Search Bar */}
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.3, delay: 0.1 }}
+                    className="mb-8"
+                >
+                    <div className="relative max-w-2xl mx-auto">
+                        <MagnifyingGlassIcon className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
+                        <input
+                            type="text"
+                            placeholder="Buscar productos..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                        />
+                    </div>
+                </motion.div>
+
+                {loading && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="text-center py-12"
+                    >
+                        <p className="text-gray-500 dark:text-gray-400 text-lg">
+                            Cargando productos...
+                        </p>
+                    </motion.div>
+                )}
+
+                {/* Products Grid */}
+                {!loading && (
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3, delay: 0.2 }}
+                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                    >
+                        {filteredProducts.map((product, index) => (
+                            <motion.div
+                                key={product.id}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: index * 0.05 }}
+                                whileHover={{ scale: 1.05 }}
+                                className="bg-white dark:bg-gray-700 rounded-lg shadow-lg overflow-hidden border border-gray-200 dark:border-gray-600 flex flex-col h-full"
+                            >
+                                {/* Image Container - Fixed Size */}
+                                <div className="h-56 bg-gradient-to-br from-indigo-400 to-purple-500 flex items-center justify-center overflow-hidden flex-shrink-0">
+                                    {product.image ? (
+                                        <img
+                                            src={`/storage/${product.image}`}
+                                            alt={product.name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <div className="text-white text-6xl font-bold">
+                                            {product.name.charAt(0)}
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Content Container */}
+                                <div className="p-6 flex flex-col flex-1">
+                                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 line-clamp-2">
+                                        {product.name}
+                                    </h3>
+                                    <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                                        {product.category}
+                                    </p>
+                                    <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-2 flex-1">
+                                        {product.description}
+                                    </p>
+                                    <div className="flex justify-between items-center mb-4">
+                                        <span className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+                                            ${Number(product.price).toFixed(2)}
+                                        </span>
+                                        <span className={`text-sm font-semibold ${
+                                            product.stock > 0
+                                                ? 'text-green-600 dark:text-green-400'
+                                                : 'text-red-600 dark:text-red-400'
+                                        }`}>
+                                            {product.stock > 0 ? `${product.stock} en stock` : 'Agotado'}
+                                        </span>
+                                    </div>
+                                    <motion.button
+                                        whileHover={{ scale: 1.05 }}
+                                        whileTap={{ scale: 0.95 }}
+                                        onClick={() => handleAddToCart(product.id)}
+                                        disabled={product.stock === 0 || processing}
+                                        className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors ${
+                                            product.stock === 0 || processing
+                                                ? 'bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-400 cursor-not-allowed'
+                                                : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                        }`}
+                                    >
+                                        <ShoppingCartIcon className="w-4 h-4" />
+                                        {processing ? 'Agregando...' : 'Agregar al Carrito'}
+                                    </motion.button>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </motion.div>
+                )}
+
+                {!loading && filteredProducts.length === 0 && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="text-center py-12"
+                    >
+                        <p className="text-gray-500 dark:text-gray-400 text-lg">
+                            {search ? 'No hay productos que coincidan con tu búsqueda' : 'No hay productos disponibles'}
+                        </p>
+                    </motion.div>
+                )}
+            </div>
+        </AuthenticatedLayout>
+    );
+}
+                                    />
+                                ) : (
+                                    <div className="text-white text-6xl font-bold">
+                                        {product.name.charAt(0)}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Content Container */}
+                            <div className="p-6 flex flex-col flex-1">
+                                <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 line-clamp-2">
+                                    {product.name}
+                                </h3>
+                                <p className="text-sm text-gray-500 dark:text-gray-400 mb-3">
+                                    {product.category}
+                                </p>
+                                <p className="text-gray-600 dark:text-gray-300 text-sm mb-4 line-clamp-2 flex-1">
+                                    {product.description}
+                                </p>
+                                <div className="flex justify-between items-center mb-4">
+                                    <span className="text-2xl font-bold text-indigo-600 dark:text-indigo-400">
+                                        ${Number(product.price).toFixed(2)}
+                                    </span>
+                                    <span className={`text-sm font-semibold ${
+                                        product.stock > 0
+                                            ? 'text-green-600 dark:text-green-400'
+                                            : 'text-red-600 dark:text-red-400'
+                                    }`}>
+                                        {product.stock > 0 ? `${product.stock} en stock` : 'Agotado'}
+                                    </span>
+                                </div>
+                                <motion.button
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    onClick={() => handleAddToCart(product.id)}
+                                    disabled={product.stock === 0 || processing}
+                                    className={`w-full py-2 rounded-lg font-semibold flex items-center justify-center gap-2 transition-colors ${
+                                        product.stock === 0 || processing
+                                            ? 'bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-400 cursor-not-allowed'
+                                            : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                    }`}
+                                >
+                                    <ShoppingCartIcon className="w-4 h-4" />
+                                    {processing ? 'Agregando...' : 'Agregar al Carrito'}
+                                </motion.button>
+                            </div>
+                        </motion.div>
+                    ))}
+                </motion.div>
+
+                {filteredProducts.length === 0 && (
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="text-center py-12"
+                    >
+                        <p className="text-gray-500 dark:text-gray-400 text-lg">
+                            {search ? 'No hay productos que coincidan con tu búsqueda' : 'No hay productos disponibles'}
+                        </p>
+                    </motion.div>
+                )}
+            </div>
+        </AuthenticatedLayout>
+    );
+}

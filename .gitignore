@@ -1,0 +1,33 @@
+# Node
+/node_modules
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Laravel
+/vendor
+.env
+.env.*
+/storage/*.key
+/storage/app/public
+/public/storage
+/public/hot
+.phpunit.result.cache
+auth.json
+
+# Vite
+/dist
+
+# Homestead
+Homestead.json
+Homestead.yaml
+
+# IDEs
+/.idea
+/.vscode
+/.fleet
+
+# OS
+.DS_Store
+Thumbs.db
+

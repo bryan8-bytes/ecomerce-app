@@ -1,0 +1,54 @@
+nohup: ignoring input
+
+> dev
+> vite --host 127.0.0.1
+
+
+  VITE v5.4.21  ready in 143 ms
+
+  ➜  Local:   http://127.0.0.1:5173/
+
+  LARAVEL v10.50.0  plugin v0.8.1
+
+  ➜  APP_URL: http://localhost
+9:37:50 PM [vite] .env changed, restarting server...
+9:37:50 PM [vite] .env changed, restarting server...
+9:37:50 PM [vite] server restarted.
+
+  LARAVEL v10.50.0  plugin v0.8.1
+
+  ➜  APP_URL: http://localhost
+9:38:08 PM [vite] .env changed, restarting server...
+9:38:09 PM [vite] server restarted.
+
+  LARAVEL v10.50.0  plugin v0.8.1
+
+  ➜  APP_URL: http://localhost
+10:13:12 PM [vite] .env changed, restarting server...
+10:13:12 PM [vite] server restarted.
+
+  LARAVEL v10.50.0  plugin v0.8.1
+
+  ➜  APP_URL: http://localhost
+10:13:30 PM [vite] .env changed, restarting server...
+10:13:30 PM [vite] server restarted.
+
+  LARAVEL v10.50.0  plugin v0.8.1
+
+  ➜  APP_URL: http://localhost
+10:48:53 PM [vite] hmr update /resources/js/Pages/Auth/Login.jsx, /resources/css/app.css
+10:49:15 PM [vite] hmr update /resources/js/Pages/Auth/Register.jsx, /resources/css/app.css
+10:50:57 PM [vite] hmr update /resources/js/Pages/Auth/Register.jsx, /resources/css/app.css
+10:50:57 PM [vite] hmr update /resources/js/Pages/Auth/Login.jsx, /resources/css/app.css
+node:internal/errors:541
+      throw error;
+      ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "code" argument must be of type number. Received type string ('SIGHUP')
+    at process.set [as exitCode] (node:internal/bootstrap/node:123:9)
+    at process.exit (node:internal/process/per_thread:179:24)
+    at process.emit (node:events:524:28) {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v20.19.6

@@ -1,0 +1,1 @@
+import{j as e}from"./app-B2o0ykPg.js";function s({value:t,className:r="",children:o,...a}){return e.jsx("label",{...a,className:"block font-medium text-sm text-gray-700 dark:text-gray-300 transition-colors duration-200 "+r,children:t||o})}export{s as I};
